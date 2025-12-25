@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Tuyết Mai</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    user-select:none;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    background:radial-gradient(circle at top,#1a0833,#000);
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+}
+
+/* ===== SCENE ===== */
+.scene{
+    perspective:1800px;
+    text-align:center;
+    position:relative;
+    z-index:10;
+}
+
+/* ===== HINT ===== */
+.hint{
+    margin-bottom:18px;
+    opacity:.85;
+    font-size:14px;
+}
+
+/* ===== CORE ===== */
+.core{
+    position:relative;
+    width:220px;
+    height:220px;
+    transform-style:preserve-3d;
+    animation:float 4s ease-in-out infinite;
+    z-index:30;
+}
+@keyframes float{
+    50%{transform:translateY(-18px)}
+}
+
+/* ===== PHOTO ===== */
+.photo{
+    position:absolute;
+    inset:40px;
+    border-radius:50%;
+    overflow:hidden;
+    filter:blur(6px) brightness(.6);
+    transform:translateZ(-20px);
+    transition:1.2s ease;
+}
+.photo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+/* ===== HEART ===== */
+.heart{
+    position:absolute;
+    inset:0;
+    cursor:pointer;
+    transform:rotateX(18deg) rotateY(-18deg);
+    filter:drop-shadow(0 0 60px rgba(255,80,150,.95));
+    z-index:40;
+}
+.heart::before,
+.heart::after{
+    content:"";
+    position:absolute;
+    width:110px;
+    height:170px;
+    background:linear-gradient(145deg,#ff7bbd,#ff2e63);
+    border-radius:110px 110px 0 0;
+    top:0;
+}
+.heart::before{
+    left:55px;
+    transform:rotate(-45deg);
+    transform-origin:bottom right;
+}
+.heart::after{
+    left:0;
+    transform:rotate(45deg);
+    transform-origin:bottom left;
+}
+
+/* ===== AURA ===== */
+.aura{
+    position:absolute;
+    inset:-60px;
+    border-radius:50%;
+    background:conic-gradient(
+        #ff2e63,
+        #ff9acb,
+        #ffd6e8,
+        #ff2e63
+    );
+    filter:blur(45px);
+    opacity:.55;
+    animation:spin 6s linear infinite;
+    z-index:20;
+}
+@keyframes spin{
+    to{transform:rotate(360deg)}
+}
+
+/* ===== PULSE ===== */
+.pulse{
+    animation:pulse .45s infinite;
+}
+@keyframes pulse{
+    50%{transform:scale(1.22) rotateX(18deg) rotateY(-18deg)}
+}
+
+/* ===== MESSAGE ===== */
+.message{
+    margin-top:28px;
+    max-width:340px;
+    opacity:0;
+    transform:translateY(30px);
+    transition:1.3s ease;
+    line-height:1.6;
+    font-size:14px;
+}
+.message.show{
+    opacity:1;
+    transform:none;
+}
+
+/* ===== RAIN TEXT – ĐẬM & DÀY ===== */
+.rain-text{
+    position:fixed;
+    top:-60px;
+    white-space:nowrap;
+    font-weight:800;              /* 👈 ĐẬM */
+    font-size:16px;
+    letter-spacing:1px;
+    pointer-events:none;
+    z-index:5;                    /* 👈 SAU TRÁI TIM */
+    animation:rain linear forwards;
+    text-shadow:
+        0 0 6px rgba(255,255,255,.35),
+        0 0 14px currentColor,
+        0 0 30px currentColor;
+}
+
+@keyframes rain{
+    to{
+        transform:translateY(120vh) rotate(var(--rot)) translateZ(-200px);
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+    <div class="hint">Giữ trái tim đúng 10s nhé  💓</div>
+
+    <div class="core">
+        <div class="aura"></div>
+
+        <div class="photo" id="photo">
+            <img src="photo.jpg">
+        </div>
+
+        <div class="heart" id="heart"></div>
+    </div>
+
+    <div class="message" id="message">
+        🎂 Chúc mừng sinh nhật Tuyết Mai 🎂<br><br>
+        Chúc em luôn vui vẻ, mạnh khỏe  
+        và gặp nhiều điều tốt đẹp 🌸
+    </div>
+</div>
+
+<script>
+const heart=document.getElementById("heart");
+const photo=document.getElementById("photo");
+const message=document.getElementById("message");
+
+let holding=false,energy=0,done=false;
+let rainInterval=null;
+
+/* ===== COLOR POOL ===== */
+function randomColor(){
+    return `hsl(${Math.random()*360},90%,70%)`;
+}
+
+/* ===== RAIN ===== */
+function createRain(){
+    const t=document.createElement("div");
+    t.className="rain-text";
+    t.innerText="Tuyết Mai";
+
+    t.style.left=Math.random()*100+"vw";
+    t.style.color=randomColor();
+    t.style.fontSize=14+Math.random()*12+"px";
+    t.style.opacity=Math.random()*0.6+0.4;
+    t.style.animationDuration=3+Math.random()*3+"s";
+    t.style.setProperty("--rot",`${Math.random()*40-20}deg`);
+
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(),7000);
+}
+
+function startRain(){
+    if(rainInterval) return;
+    rainInterval=setInterval(()=>{
+        for(let i=0;i<8;i++) createRain();   // 🌧️ RƠI RẤT NHIỀU
+    },100);
+}
+
+function stopRain(){
+    clearInterval(rainInterval);
+    rainInterval=null;
+}
+
+/* ===== HEART LOGIC ===== */
+setInterval(()=>{
+    if(holding && !done){
+        energy++;
+
+        if(energy>25){
+            photo.style.filter="blur(0) brightness(1)";
+            photo.style.transform="translateZ(12px)";
+        }
+
+        if(energy>45){
+            done=true;
+            heart.classList.remove("pulse");
+            message.classList.add("show");
+            stopRain();
+            for(let i=0;i<50;i++) createRain();
+        }
+    }
+},100);
+
+function start(){
+    if(done) return;
+    holding=true;
+    heart.classList.add("pulse");
+    startRain();
+}
+function stop(){
+    holding=false;
+    heart.classList.remove("pulse");
+    stopRain();
+}
+
+heart.addEventListener("mousedown",start);
+heart.addEventListener("touchstart",start);
+heart.addEventListener("mouseup",stop);
+heart.addEventListener("mouseleave",stop);
+heart.addEventListener("touchend",stop);
+</script>
+
+</body>
+</html>
